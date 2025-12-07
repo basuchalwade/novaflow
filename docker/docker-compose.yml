@@ -1,0 +1,54 @@
+services:
+  api:
+    build:
+      context: ../apps/backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ../apps/backend:/var/www/html
+    networks:
+      - novaflow-net
+    depends_on:
+      - db
+      - redis
+
+  web:
+    build:
+      context: ../apps/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    networks:
+      - novaflow-net
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: novaflow
+      POSTGRES_USER: nova
+      POSTGRES_PASSWORD: password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - novaflow-net
+
+  redis:
+    image: redis:alpine
+    networks:
+      - novaflow-net
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - novaflow-net
+
+networks:
+  novaflow-net:
+    driver: bridge
+
+volumes:
+  pgdata:
